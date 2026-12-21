@@ -15,7 +15,6 @@ import { Toaster } from "@/components/ui/sonner";
 import { AppStateProvider } from "@/lib/app-state";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 
 /* ==================================================
    NOT FOUND COMPONENT
@@ -58,14 +57,10 @@ function ErrorComponent({
   error,
   reset,
 }: ErrorComponentProps) {
-  console.error(error);
-
   const router = useRouter();
 
   useEffect(() => {
-    reportLovableError(error, {
-      boundary: "tanstack_root_error_component",
-    });
+    console.error("Application error:", error);
   }, [error]);
 
   return (
@@ -125,7 +120,7 @@ export const Route = createRootRouteWithContext<{
       {
         name: "description",
         content:
-          "Two-way translation across 25 major Indian languages with live transcription and playback where supported.",
+          "A multilingual speech translation platform featuring two-way conversations, live transcription, language translation, audio playback and customizable avatars.",
       },
       {
         name: "author",
@@ -136,12 +131,26 @@ export const Route = createRootRouteWithContext<{
         content: "website",
       },
       {
-        name: "twitter:card",
-        content: "summary_large_image",
+        property: "og:title",
+        content: "Multilingual Speech Translation System",
       },
       {
-        name: "twitter:site",
-        content: "@Lovable",
+        property: "og:description",
+        content:
+          "Connect across languages through speech recognition, translation and audio playback.",
+      },
+      {
+        name: "twitter:card",
+        content: "summary",
+      },
+      {
+        name: "twitter:title",
+        content: "Multilingual Speech Translation System",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "A multilingual speech translation and conversation platform.",
       },
     ],
 

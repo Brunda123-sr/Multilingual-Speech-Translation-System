@@ -1,13 +1,21 @@
-<!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
-<!-- LOVABLE:END -->
+# Project Development Guidelines
 
-- Keep avatar customization in one serializable configuration and resolve active avatars separately for each speaker; this preserves save/edit consistency without coupling User A and User B.
-- Keep prototype avatar and conversation storage scoped to the signed-in demo identity; this prevents one identity reading another identity's saved data.
+## Version Control
+- Keep the main branch in a stable and working state.
+- Test application features before committing changes.
+- Avoid rewriting published Git history.
+- Never commit API keys, passwords, or private credentials.
+
+## Avatar Management
+- Keep avatar customization in one serializable configuration.
+- Resolve active avatars separately for User A and User B.
+- Maintain consistency when creating, saving, and editing avatars.
+
+## User Data and Privacy
+- Keep avatar and conversation storage scoped to the signed-in user.
+- Prevent unauthorized access to another user's saved data.
+
+## Application Maintenance
+- Maintain independent translation controls for both users.
+- Preserve existing functionality when introducing new features.
+- Verify translation, speech recognition, audio playback, and authentication before deployment.

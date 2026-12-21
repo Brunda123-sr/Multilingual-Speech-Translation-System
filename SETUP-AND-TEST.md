@@ -1,19 +1,241 @@
-# Updated Speak Easy Translator — first repair pass
+# Multilingual Speech Translation System
+## Setup, Testing and Deployment Guide
 
-This preserves the existing interface. The browser voice is preferred; when no matching voice exists the server generates audio, and generated blobs can be stored in IndexedDB. The independent translation and TTS endpoints are configurable; the defaults use OpenAI-compatible APIs and require valid paid or credited credentials. They do not guarantee coverage of all 26 registered languages, especially low-resource Indian languages. Browser speech recognition remains unchanged. Demo translations are not evidence of live translation.
+## 1. System Requirements
 
-## Windows local test
-1. Extract to a separate folder. Keep the original Git clone intact.
-2. Open the extracted project in VS Code. Run `npm.cmd install`.
-3. Copy `.env.example` to `.env.local`, enter your own server-side keys. For a reliable local test, also set the keys in the PowerShell session before starting Vite: `$env:TRANSLATION_API_KEY = "your-key"` and `$env:TTS_API_KEY = "your-key"`. Never share keys or commit them.
-4. Run `npm.cmd run dev`, open the printed localhost URL. Sign in and test live English to Telugu, Hindi, Tamil and other languages. Press Play if autoplay is blocked. Test history playback. Verify input languages individually; unsupported browser recognition is still a limitation.
-5. Run `npm.cmd exec -- tsc --noEmit` and `npm.cmd run build`. Report errors before deploying.
+- Node.js 22 or a compatible version
+- npm
+- Git
+- Visual Studio Code
+- Google Chrome or Microsoft Edge
+- Working microphone and speakers
+- Stable internet connection
+- Required API credentials
 
-## Vercel
-The Nitro preset is set to vercel. Import the existing GitHub repository after copying the updated source files into the clone, committing and pushing. Set the server-only environment variables in Vercel, use the project build command `npm run build`, and do not force a static-only output directory. Test the live server routes. Public endpoints should have authentication and rate limiting before broad public access; the existing local profile system is not server authentication. API usage can incur charges.
+## 2. Local Development Setup
 
-## Remaining limitations
-No live provider credentials or microphone/browser available in the repair environment. Full build was not verified because offline npm installation failed. The existing Lovable fallback audio endpoint is retained but its upstream format and availability are unverified. Browser-generated speech cannot be saved as an audio blob by the Web Speech API. Full 26-language speech recognition and synthesis need a provider with verified coverage, potentially multiple providers. Dependency audit remains pending.
+Open the project folder in Visual Studio Code.
 
-## Second repair: recorded speech fallback
-All 26 selectors now have a microphone path. For languages without a configured browser recognizer, record and press Stop; for browser recognition failures, the recorded audio is submitted to the server. Recordings are capped at 30 seconds and 2 MB. Set STT_API_KEY (and optionally STT_API_URL and STT_MODEL) in the terminal and Vercel. The default is an OpenAI-compatible transcription service; credentials and coverage are not included. The language hint is passed as a prompt, not a guarantee of correct recognition. No claim is made that all 26 languages are supported by this provider. Browser voices still cannot be saved directly; server-generated audio can be saved. Verify each language with a native speaker, both directions, and check saved audio after reload. Do not expose paid API endpoints publicly without server authentication and rate limits.
+Install the project dependencies:
+
+```bash
+npm install
+```
+
+For Windows PowerShell, use:
+
+```powershell
+npm.cmd install
+```
+
+## 3. Environment Configuration
+
+Create a `.env` file in the project root directory.
+
+Use `.env.example` as a reference for configuring
+the required environment variables.
+
+Configure the following services as applicable:
+
+- Translation API
+- Speech-to-Text API
+- Text-to-Speech API
+- Firebase Authentication
+
+The application supports configurable translation
+and speech generation providers.
+
+Keep private API credentials on the server.
+Never commit the `.env` file to GitHub.
+
+## 4. Start the Application
+
+Run the development server:
+
+```powershell
+npm.cmd run dev -- --host 127.0.0.1
+```
+
+Open the local URL displayed in the terminal.
+
+Allow microphone permissions when requested.
+
+## 5. Functional Testing
+
+### Authentication
+
+- Verify Google sign-in.
+- Verify email and password registration.
+- Verify email verification.
+- Verify email and password login.
+- Verify password recovery.
+- Verify logout and session management.
+
+### Translation Dashboard
+
+- Test User A and User B independently.
+- Verify microphone start and stop controls.
+- Verify speech transcription.
+- Verify source language detection.
+- Verify target language selection.
+- Verify translated text.
+- Verify translated audio generation.
+- Verify language switching.
+- Verify translation clearing.
+
+### Audio Playback
+
+- Test original audio playback.
+- Test translated audio playback.
+- Verify play, pause, stop and replay controls.
+- Verify male and female voice selection.
+- Verify volume and speech rate settings.
+- Verify automatic audio playback.
+- Verify audio deletion and restoration.
+- Verify saved audio playback after page reload.
+
+### Conversation Management
+
+- Verify conversation message ordering.
+- Verify original and translated text.
+- Verify timestamps and language information.
+- Verify conversation saving.
+- Verify conversation history.
+- Verify search and filtering.
+- Verify conversation deletion.
+- Verify history clearing.
+- Verify undo functionality where available.
+
+### Avatar Studio
+
+- Verify avatar selection.
+- Verify avatar customization.
+- Verify independent speaker avatars.
+- Verify listening and processing animations.
+- Verify speaking animations.
+- Verify saved avatar preferences.
+
+### Profile and Settings
+
+- Verify profile updates.
+- Verify default language preferences.
+- Verify microphone configuration.
+- Verify audio playback preferences.
+- Verify user-specific data storage.
+
+### Responsive Design
+
+Test the application on:
+
+- Desktop
+- Laptop
+- Tablet
+- Mobile
+
+Verify navigation, text readability, panel alignment
+and accessibility of microphone and audio controls.
+
+## 6. Language Testing
+
+Test supported languages individually using
+real microphone input.
+
+Verify:
+
+- Speech recognition accuracy
+- Source language detection
+- Translation accuracy
+- Translated speech availability
+- Pronunciation quality
+- Male and female voice availability
+- Conversation history playback
+
+Language selection does not guarantee complete
+speech recognition or synthesis support.
+
+Actual coverage depends on browser compatibility
+and the configured service providers.
+
+Demo results must not be treated as evidence
+of successful live translation.
+
+## 7. Build Verification
+
+Check TypeScript compilation:
+
+```powershell
+npm.cmd exec -- tsc --noEmit
+```
+
+Generate a production build:
+
+```powershell
+npm.cmd run build
+```
+
+Preview the production build:
+
+```powershell
+npm.cmd run preview
+```
+
+Resolve blocking errors before deployment.
+
+## 8. Deployment on Vercel
+
+1. Push the verified project source to GitHub.
+2. Import the repository into Vercel.
+3. Configure the required environment variables.
+4. Set the build command to `npm run build`.
+5. Use the configured Nitro deployment preset.
+6. Avoid forcing a static-only output directory.
+7. Deploy the application.
+8. Configure Firebase authorized domains.
+9. Test authentication and server API routes.
+10. Verify microphone access and translated audio.
+
+## 9. Security Guidelines
+
+- Never expose private API credentials.
+- Keep environment files containing secrets out of Git.
+- Validate incoming API requests.
+- Scope locally stored data to the signed-in user.
+- Request microphone permission before recording.
+- Implement server-side authentication and rate
+  limiting before unrestricted public deployment.
+- Monitor external API usage and service limits.
+- Review dependency security advisories.
+
+## 10. Current Limitations
+
+- Browser speech recognition support varies by language.
+- External translation services require internet access.
+- Speech generation depends on provider availability.
+- Browser-generated speech cannot always be saved
+  as a reusable audio recording.
+- Conversation history and audio recordings are
+  stored locally in the browser.
+- Cross-device conversation synchronization requires
+  additional cloud storage integration.
+- Complete multilingual coverage requires individual
+  language testing.
+- External API services may have usage limits or costs.
+
+## 11. Maintenance
+
+- Maintain updated project documentation.
+- Review dependency versions regularly.
+- Test authentication after configuration changes.
+- Verify translation and audio services after updates.
+- Maintain secure backups of project source files.
+- Perform build verification before every deployment.
+
+## Project Information
+
+Project: Multilingual Speech Translation System
+
+Institution: SR University, Warangal
+
+Department: Computer Science and Engineering
+
+Project Type: B.Tech Final-Year Capstone Project
