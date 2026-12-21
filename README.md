@@ -1,12 +1,49 @@
 # Multilingual Speech Translation System
 
-A web-based multilingual speech translation application designed to enable natural communication between individuals who speak different languages.
+A web-based multilingual speech translation application designed to enable natural, real-time communication between individuals who speak different languages.
+
+The application combines speech recognition, AI-powered translation and text-to-speech generation to provide an interactive two-way multilingual conversation experience.
 
 ## Project Overview
 
 The Multilingual Speech Translation System captures spoken audio, converts it into text, identifies the source language, translates the text into a selected target language, and generates translated speech where supported.
 
-The application provides two independent user panels for interactive, two-way multilingual conversations.
+The application provides two independent user panels for interactive conversations between speakers.
+
+## Screenshots
+
+### Login Page
+![Login Page](screenshots/login.png)
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Live Translator
+![Translator](screenshots/translator.png)
+
+### Translation Interface
+![Translator Interface](screenshots/translator1.png)
+
+### Translation Results
+![Translation Results](screenshots/translator2.png)
+
+### Conversation
+![Conversation](screenshots/conversation.png)
+
+### Conversation History
+![History](screenshots/history.png)
+
+### Profile
+![Profile](screenshots/profile.png)
+
+### Avatar Customization
+![Customization](screenshots/customization.png)
+
+### Settings
+![Settings](screenshots/settings.png)
+
+### Undo Functionality
+![Undo](screenshots/undo.png)
 
 ## Key Features
 
@@ -35,11 +72,11 @@ The application provides two independent user panels for interactive, two-way mu
 
 ```mermaid
 flowchart TD
-    A[Microphone Input] --> B[Speech-to-Text]
+    A[Microphone Input] --> B[Speech Recognition]
     B --> C[Language Detection]
     C --> D[Text Translation]
     D --> E[Text-to-Speech]
-    E --> F[Audio Playback]
+    E --> F[Translated Audio Playback]
     F --> G[Conversation History]
 ```
 
@@ -122,24 +159,36 @@ flowchart TD
 
 ## Language Support
 
-The application supports multilingual communication,
-including English, Hindi and Telugu.
+The application supports multilingual communication, including:
 
-The availability of speech recognition and translated
-audio depends on browser compatibility and the configured
-speech service.
+- English
+- Hindi
+- Telugu
+
+The availability of speech recognition and translated audio depends on browser compatibility and the configured speech service.
 
 ## Project Structure
 
 ```text
-Multilingual-Speech-Translation-System/
+speak-easy-translator-updated/
 ├── public/
+├── screenshots/
+│   ├── conversation.png
+│   ├── customization.png
+│   ├── dashboard.png
+│   ├── history.png
+│   ├── login.png
+│   ├── profile.png
+│   ├── settings.png
+│   ├── translator.png
+│   ├── translator1.png
+│   ├── translator2.png
+│   └── undo.png
 ├── src/
 │   ├── components/
 │   ├── hooks/
 │   ├── lib/
 │   ├── routes/
-│   │   └── api/
 │   ├── router.tsx
 │   ├── routeTree.gen.ts
 │   ├── server.ts
@@ -165,38 +214,35 @@ Multilingual-Speech-Translation-System/
 - Working microphone and speakers
 - Required API credentials
 
-### Clone the Repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Brunda123-sr/Multilingual-Speech-Translation-System.git
 ```
 
-### Navigate to the Project
+### 2. Navigate to the Project
 
 ```bash
 cd Multilingual-Speech-Translation-System
 ```
 
-### Install Dependencies
+### 3. Install Dependencies
 
 ```bash
 npm install
 ```
 
-### Configure Environment Variables
+### 4. Configure Environment Variables
 
 Create a `.env` file using `.env.example` as a reference.
 
-Configure the required translation, speech recognition,
-and text-to-speech credentials according to the selected
-service providers.
+Configure the required translation, speech recognition and text-to-speech credentials according to the selected service providers.
 
 Configure Firebase Authentication for account access.
 
-Never commit private API keys or secret credentials
-to the repository.
+Never commit private API keys or secret credentials to the repository.
 
-### Start the Development Server
+### 5. Start the Development Server
 
 ```bash
 npm run dev
@@ -204,13 +250,13 @@ npm run dev
 
 Open the local URL displayed in the terminal.
 
-### Create a Production Build
+### 6. Create a Production Build
 
 ```bash
 npm run build
 ```
 
-### Preview the Production Build
+### 7. Preview the Production Build
 
 ```bash
 npm run preview
@@ -235,9 +281,7 @@ npm run preview
 - Microphone permission management
 - Environment variable configuration
 
-Conversation records and audio recordings are stored
-locally in the browser. Firebase Authentication does not
-automatically synchronize conversation data across devices.
+Conversation records and audio recordings are stored locally in the browser. Firebase Authentication does not automatically synchronize conversation data across devices.
 
 ## Current Limitations
 
@@ -245,8 +289,7 @@ automatically synchronize conversation data across devices.
 - Speech recognition depends on browser compatibility.
 - Voice availability varies by language and speech provider.
 - Browser-based conversation storage is device-specific.
-- Translation accuracy may vary with pronunciation,
-  background noise and language complexity.
+- Translation accuracy may vary with pronunciation, background noise and language complexity.
 
 ## Future Enhancements
 
@@ -265,7 +308,7 @@ automatically synchronize conversation data across devices.
 
 **Developer:** Brunda Kattamreddy
 
-**Project Type:** Individual Software Development Project
+**Project Type:** Software Development Project
 
 **Domain:** Artificial Intelligence, Natural Language Processing and Full-Stack Web Development
 
@@ -273,10 +316,6 @@ automatically synchronize conversation data across devices.
 
 ## Conclusion
 
-The Multilingual Speech Translation System combines
-speech recognition, artificial intelligence, language
-translation and speech synthesis to provide an interactive
-multilingual communication experience.
+The Multilingual Speech Translation System combines speech recognition, artificial intelligence, language translation and speech synthesis to provide an interactive multilingual communication experience.
 
-The modular architecture supports future improvements
-and integration with additional language services.
+Its modular architecture supports future improvements and integration with additional language services.
