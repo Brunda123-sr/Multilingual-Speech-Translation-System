@@ -55,17 +55,132 @@ export interface PanelResult {
   detected: LanguageCode;
   translated: string;
   originalAudioRef: string | null;
-
-  // Preserve the original target language.
   target: LanguageCode;
-
-  // Preserve the selected avatar voice.
   voice: AvatarVoice;
 }
 
 interface TranslationAttempt {
   text: string;
   target: LanguageCode;
+}
+
+/* ==================================================
+   SILENT RECORDING DETECTION
+================================================== */
+
+const NO_SPEECH_MESSAGE =
+  "No speech detected. Please speak into the microphone and try again.";
+
+class NoSpeechDetectedError extends Error {
+  constructor() {
+    super(NO_SPEECH_MESSAGE);
+    this.name = "NoSpeechDetectedError";
+  }
+}
+
+async function isSilentRecording(
+  audio: Blob
+): Promise<boolean> {
+  if (audio.size === 0) {
+    return true;
+  }
+
+  let audioContext: AudioContext | null = null;
+
+  try {
+    audioContext = new AudioContext();
+
+    const arrayBuffer = await audio.arrayBuffer();
+
+    const decodedAudio =
+      await audioContext.decodeAudioData(arrayBuffer);
+
+    if (
+      decodedAudio.length === 0 ||
+      decodedAudio.duration === 0
+    ) {
+      return true;
+    }
+
+    let maximumRms = 0;
+    let maximumPeak = 0;
+
+    const windowSize = Math.max(
+      1,
+      Math.floor(decodedAudio.sampleRate * 0.02)
+    );
+
+    for (
+      let channel = 0;
+      channel < decodedAudio.numberOfChannels;
+      channel++
+    ) {
+      const samples =
+        decodedAudio.getChannelData(channel);
+
+      for (
+        let start = 0;
+        start < samples.length;
+        start += windowSize
+      ) {
+        const end = Math.min(
+          start + windowSize,
+          samples.length
+        );
+
+        let sumSquares = 0;
+
+        for (let i = start; i < end; i++) {
+          const sample = samples[i] ?? 0;
+
+          const amplitude = Math.abs(sample);
+
+          maximumPeak = Math.max(
+            maximumPeak,
+            amplitude
+          );
+
+          sumSquares += sample * sample;
+        }
+
+        const rms = Math.sqrt(
+          sumSquares / (end - start)
+        );
+
+        maximumRms = Math.max(
+          maximumRms,
+          rms
+        );
+      }
+    }
+
+    return (
+      maximumRms < 0.003 &&
+      maximumPeak < 0.015
+    );
+
+  } catch (err) {
+    /*
+     * Some browsers cannot decode every recording
+     * format. Continue with server transcription
+     * rather than rejecting a valid recording.
+     */
+
+    console.warn(
+      "Local silence detection unavailable:",
+      err
+    );
+
+    return false;
+
+  } finally {
+    if (
+      audioContext &&
+      audioContext.state !== "closed"
+    ) {
+      await audioContext.close().catch(() => {});
+    }
+  }
 }
 
 /* ==================================================
@@ -139,9 +254,6 @@ export function useTranslationPipeline(
 
   /* ==================================================
      CHECK ACTIVE OPERATION
-
-     Prevent old asynchronous callbacks from
-     overwriting a cleared or newer translation.
   ================================================== */
 
   const isCurrentOperation = useCallback(
@@ -178,14 +290,12 @@ export function useTranslationPipeline(
     recordingRef.current = null;
 
     if (recorder) {
-      void recorder.stop().catch(
-        (err) => {
-          console.error(
-            "Unable to stop recording:",
-            err
-          );
-        }
-      );
+      void recorder.stop().catch((err) => {
+        console.error(
+          "Unable to stop recording:",
+          err
+        );
+      });
     }
 
     if (automaticSpeechActive.current) {
@@ -255,13 +365,27 @@ export function useTranslationPipeline(
         return null;
       }
 
+      text = text.trim();
+
+      if (!text) {
+        setListening(false);
+        setInterim("");
+        setError(null);
+        setStage("idle");
+
+        lastAttempt.current = null;
+
+        toast.warning(NO_SPEECH_MESSAGE);
+
+        return null;
+      }
+
       lastAttempt.current = {
         text,
         target,
       };
 
       setError(null);
-
       setListening(false);
 
       /* ---------------- Select active avatar ---------------- */
@@ -481,6 +605,7 @@ export function useTranslationPipeline(
                       ref
                     );
                   }
+
                 } catch (err) {
                   console.error(
                     "Unable to save translated audio:",
@@ -741,7 +866,9 @@ export function useTranslationPipeline(
 
       setListening(true);
 
-      /* ---------------- Finish recording ---------------- */
+      /* ==================================================
+         FINISH RECORDING
+      ================================================== */
 
       const finish = async (
         browserText?: string
@@ -776,17 +903,22 @@ export function useTranslationPipeline(
           ================================================== */
 
           if (!text) {
-            if (!audio) {
-              throw new Error(
-                "No audio was recorded. Please try again."
-              );
+
+            /* ---------------- Check empty recording ---------------- */
+
+            if (!audio || audio.size === 0) {
+              throw new NoSpeechDetectedError();
             }
+
+            /* ---------------- Validate recording size ---------------- */
 
             if (audio.size > 2_000_000) {
               throw new Error(
                 "Recording is too large. Try a shorter sentence."
               );
             }
+
+            /* ---------------- Validate recording format ---------------- */
 
             const mime =
               audio.type.split(";")[0];
@@ -801,6 +933,23 @@ export function useTranslationPipeline(
                 "Unsupported recording format."
               );
             }
+
+            /* ==================================================
+               DETECT SILENT AUDIO BEFORE API REQUEST
+            ================================================== */
+
+            const silent =
+              await isSilentRecording(audio);
+
+            if (!isActive()) {
+              return;
+            }
+
+            if (silent) {
+              throw new NoSpeechDetectedError();
+            }
+
+            /* ---------------- Convert recording ---------------- */
 
             const bytes =
               new Uint8Array(
@@ -826,6 +975,8 @@ export function useTranslationPipeline(
               );
             }
 
+            /* ---------------- Request server transcription ---------------- */
+
             text = await transcribe({
               data: {
                 audio: btoa(binary),
@@ -841,11 +992,13 @@ export function useTranslationPipeline(
             return;
           }
 
+          /* ---------------- Check transcription result ---------------- */
+
           if (!text?.trim()) {
-            throw new Error(
-              "No speech was detected. Please try again."
-            );
+            throw new NoSpeechDetectedError();
           }
+
+          text = text.trim();
 
           setInterim(text);
 
@@ -865,6 +1018,45 @@ export function useTranslationPipeline(
             err instanceof Error
               ? err.message
               : "Speech recognition failed.";
+
+          /* ==================================================
+             HANDLE NO SPEECH GRACEFULLY
+          ================================================== */
+
+          const noSpeechDetected =
+            err instanceof NoSpeechDetectedError ||
+            /no speech|no audio was recorded|no spoken words|empty transcription/i.test(
+              message
+            );
+
+          if (noSpeechDetected) {
+            setListening(false);
+
+            setInterim("");
+
+            setResult(null);
+
+            setError(null);
+
+            setStage("idle");
+
+            lastAttempt.current = null;
+
+            toast.warning(NO_SPEECH_MESSAGE, {
+              duration: 4500,
+            });
+
+            return;
+          }
+
+          /* ---------------- Handle genuine recognition errors ---------------- */
+
+          console.error(
+            "Speech recognition failed:",
+            err
+          );
+
+          setListening(false);
 
           setError(message);
 
@@ -933,8 +1125,8 @@ export function useTranslationPipeline(
 
                 onError: () => {
                   /*
-                   * Recorded audio is sent
-                   * to the server on end.
+                   * Recorded audio is checked for
+                   * silence before server transcription.
                    */
                 },
 
@@ -1106,8 +1298,6 @@ export function useTranslationPipeline(
 
   /* ==================================================
      RESET PIPELINE
-
-     Normal reset without an Undo notification.
   ================================================== */
 
   const reset = useCallback(
