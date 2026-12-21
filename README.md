@@ -4,7 +4,7 @@ A web-based multilingual speech translation application designed to enable natur
 
 ## Project Overview
 
-The Multilingual Speech Translation System captures spoken audio, converts it into text, identifies the source language, translates the text into a selected target language, and generates translated speech.
+The Multilingual Speech Translation System captures spoken audio, converts it into text, identifies the source language, translates the text into a selected target language, and generates translated speech where supported.
 
 The application provides two independent user panels for interactive, two-way multilingual conversations.
 
@@ -22,6 +22,7 @@ The application provides two independent user panels for interactive, two-way mu
 - Animated and customizable avatars
 - Conversation timeline
 - Conversation history management
+- Undo functionality for supported deletion and clearing actions
 - Audio recording and browser-based storage
 - Google and email-based authentication
 - Personalized user profiles
@@ -61,6 +62,7 @@ flowchart TD
 | Local Data Storage | LocalStorage |
 | Animations | Motion |
 | Icons | Lucide React |
+| Notifications | Sonner |
 | Input Validation | Zod |
 | Version Control | Git and GitHub |
 
@@ -101,6 +103,7 @@ flowchart TD
 - Previous message viewing
 - Audio playback
 - Conversation deletion
+- Undo notifications for supported deletion actions
 
 ### 5. Avatar Studio
 
@@ -256,15 +259,17 @@ automatically synchronize conversation data across devices.
 - Improved voice personalization
 - Mobile application development
 
-## Academic Project
+## Project Details
 
 **Project Title:** Multilingual Speech Translation System
 
-**Institution:** SR University, Warangal
+**Developer:** Brunda Kattamreddy
 
-**Department:** Computer Science and Engineering
+**Project Type:** Individual Software Development Project
 
-**Project Type:** B.Tech Final-Year Capstone Project
+**Domain:** Artificial Intelligence, Natural Language Processing and Full-Stack Web Development
+
+**GitHub Repository:** [Multilingual Speech Translation System](https://github.com/Brunda123-sr/Multilingual-Speech-Translation-System)
 
 ## Conclusion
 
