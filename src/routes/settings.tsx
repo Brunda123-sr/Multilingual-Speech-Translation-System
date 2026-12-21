@@ -1,0 +1,23 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Volume2 } from "lucide-react";
+import { AppShell } from "@/components/AppShell";
+import { AuthenticatedPage } from "@/components/AuthenticatedPage";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
+import { AvatarAnimation } from "@/components/AvatarAnimation";
+import { useAppState } from "@/lib/app-state";
+import { LANGUAGES, type LanguageCode } from "@/lib/languages";
+
+export const Route = createFileRoute("/settings")({ head: () => ({ meta: [
+  { title: "Settings — Speech Translation" }, { name: "description", content: "Configure language and voice playback preferences." }, { property: "og:title", content: "Translation Settings" }, { property: "og:description", content: "Adjust language, speed, volume, and autoplay." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
+] }), component: SettingsPage });
+
+function SettingsPage() { const { settings, updateSettings, getActiveAvatar, avatars } = useAppState(); const avatar = getActiveAvatar("A"); return <AuthenticatedPage><AppShell title="Settings" description="Tune language and voice playback preferences."><div className="mx-auto max-w-2xl space-y-8">
+  <section className="border-b border-border pb-8"><h2 className="text-lg font-bold text-navy">Language</h2><div className="mt-5 space-y-2"><Label>Default target language</Label><Select value={settings.defaultTargetLanguage} onValueChange={(value) => updateSettings({ defaultTargetLanguage: value as LanguageCode })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{LANGUAGES.map((language) => <SelectItem key={language.code} value={language.code}>{language.name} · {language.nativeName}</SelectItem>)}</SelectContent></Select></div></section>
+  <section className="space-y-7 border-b border-border pb-8"><div><h2 className="text-lg font-bold text-navy">Voice playback</h2><p className="mt-1 text-sm text-muted-foreground">Applied to translated speech on this device.</p></div><div className="space-y-3"><div className="flex justify-between"><Label htmlFor="volume">Volume</Label><span className="text-sm font-medium text-primary">{Math.round(settings.volume * 100)}%</span></div><Slider id="volume" value={[settings.volume]} max={1} step={0.05} onValueChange={([value]) => updateSettings({ volume: value ?? 1 })} /></div><div className="space-y-3"><div className="flex justify-between"><Label htmlFor="rate">Speech rate</Label><span className="text-sm font-medium text-primary">{settings.speechRate.toFixed(1)}×</span></div><Slider id="rate" value={[settings.speechRate]} min={0.5} max={1.5} step={0.1} onValueChange={([value]) => updateSettings({ speechRate: value ?? 1 })} /></div><div className="flex items-center justify-between gap-5 rounded-lg border bg-card p-4"><div><Label htmlFor="autoplay">Play translations automatically</Label><p className="mt-1 text-xs text-muted-foreground">Speak each translated result when it is ready.</p></div><Switch id="autoplay" checked={settings.autoPlayTranslation} onCheckedChange={(checked) => updateSettings({ autoPlayTranslation: checked })} /></div></section>
+  <section className="border-b border-border pb-8"><h2 className="text-lg font-bold text-navy">Avatar Settings</h2><div className="mt-5 flex flex-col gap-5 rounded-lg border bg-card p-5 sm:flex-row sm:items-center">{avatar ? <AvatarAnimation avatar={avatar.base} config={avatar} size="md" showLabel={false} /> : <div className="flex h-24 w-24 items-center justify-center rounded-full bg-secondary text-xs text-muted-foreground">No avatar</div>}<div className="flex-1"><p className="font-semibold text-navy">{avatar?.name ?? "Create your first custom avatar"}</p><p className="mt-1 text-sm capitalize text-muted-foreground">{avatar ? `Default voice: ${avatar.voice} · Default expression: ${avatar.expression}` : `${avatars.length} saved avatars`}</p><div className="mt-4 flex flex-wrap gap-2"><Button asChild size="sm"><Link to="/create-avatar">{avatar ? "Change Avatar" : "Create New Avatar"}</Link></Button><Button asChild size="sm" variant="outline"><Link to="/create-avatar">Manage Saved Avatars</Link></Button></div></div></div></section>
+  <div className="flex items-center gap-3 text-sm text-muted-foreground"><Volume2 className="h-5 w-5 text-primary" /><p>Voice availability depends on the voices installed in your browser and device.</p></div>
+  </div></AppShell></AuthenticatedPage>; }
