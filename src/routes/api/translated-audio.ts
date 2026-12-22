@@ -362,11 +362,7 @@ async function generateAudio(
   gender: VoiceGender
 ): Promise<AudioResult> {
 
-  const prompt = createSpeechPrompt(
-    text,
-    language,
-    gender
-  );
+ const prompt = text;
 
   const upstream = await fetch(
     apiUrl,
